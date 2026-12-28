@@ -12,10 +12,11 @@
  */
 package ch.xxx.trader.domain.common;
 
-import java.security.Key;
 import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
+
+import javax.crypto.SecretKey;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -50,38 +51,38 @@ public class JwtUtils {
 		return result;
 	}
 	
-	public static Optional<Jws<Claims>> getClaims(Optional<String> token, Key jwtTokenKey) {
-		var result = token.stream().map(myToken -> Jwts.parserBuilder().setSigningKey(jwtTokenKey).build().parseClaimsJws(myToken)).findFirst();
+	public static Optional<Jws<Claims>> getClaims(Optional<String> token, SecretKey jwtTokenKey) {
+		var result = token.stream().map(myToken -> Jwts.parser().verifyWith(jwtTokenKey).build().parseSignedClaims(myToken)).findFirst();
 		return result;
 	}
 	
-	public static String getTokenRoles(Map<String,String> headers, Key jwtTokenKey) {
+	public static String getTokenRoles(Map<String,String> headers, SecretKey jwtTokenKey) {
 		Optional<String> tokenStr = extractToken(headers);
 		Optional<Jws<Claims>> claims = JwtUtils.getClaims(tokenStr, jwtTokenKey);
-		if (claims.isPresent() && new Date().before(claims.get().getBody().getExpiration())) {
-			return claims.get().getBody().get(TOKENAUTHKEY).toString();
+		if (claims.isPresent() && new Date().before(claims.get().getPayload().getExpiration())) {
+			return claims.get().getPayload().get(TOKENAUTHKEY).toString();
 		}
 		return "";
 	}
 
 	public static TokenSubjectRole getTokenUserRoles(Map<String,String> headers,
-			Key jwtTokenKey) {
+			SecretKey jwtTokenKey) {
 		Optional<String> tokenStr = extractToken(headers);
 		Optional<Jws<Claims>> claims = JwtUtils.getClaims(tokenStr, jwtTokenKey);
-		if (claims.isPresent() && new Date().before(claims.get().getBody().getExpiration())) {
-			return new TokenSubjectRole(claims.get().getBody().getSubject(),
-					claims.get().getBody().get(TOKENAUTHKEY).toString());
+		if (claims.isPresent() && new Date().before(claims.get().getPayload().getExpiration())) {
+			return new TokenSubjectRole(claims.get().getPayload().getSubject(),
+					claims.get().getPayload().get(TOKENAUTHKEY).toString());
 		}
 		return new TokenSubjectRole(null, null);
 	}
 
-	public static boolean checkToken(HttpServletRequest request, Key jwtTokenKey) {
+	public static boolean checkToken(HttpServletRequest request, SecretKey jwtTokenKey) {
 		Optional<String> tokenStr = JwtUtils
 				.extractToken(Optional.ofNullable(request.getHeader(JwtUtils.AUTHORIZATION)));
 		Optional<Jws<Claims>> claims = JwtUtils.getClaims(tokenStr, jwtTokenKey);
-		if (claims.isPresent() && new Date().before(claims.get().getBody().getExpiration())
-				&& claims.get().getBody().get(TOKENAUTHKEY).toString().contains(Role.USERS.name())
-				&& !claims.get().getBody().get(TOKENAUTHKEY).toString().contains(Role.GUEST.name())) {
+		if (claims.isPresent() && new Date().before(claims.get().getPayload().getExpiration())
+				&& claims.get().getPayload().get(TOKENAUTHKEY).toString().contains(Role.USERS.name())
+				&& !claims.get().getPayload().get(TOKENAUTHKEY).toString().contains(Role.GUEST.name())) {
 			return true;
 		}
 		return false;

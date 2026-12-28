@@ -18,11 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+
+import javax.crypto.SecretKey;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -36,12 +37,10 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.security.Keys;
 
 @ExtendWith(MockitoExtension.class)
 public class JwtUtilsTest {
-    private static Key jwtKey;
+    private static SecretKey jwtKey;
     private static String validToken;
     private static String expiredToken;
     private static String tokenWithUserRole;
@@ -53,45 +52,45 @@ public class JwtUtilsTest {
 
     @BeforeAll
     static void setUp() {
-        jwtKey = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+        jwtKey = Jwts.SIG.HS256.key().build();
         
         Date now = new Date();
         Date futureDate = new Date(now.getTime() + 3600000);
         Date pastDate = new Date(now.getTime() - 3600000);
         
         validToken = Jwts.builder()
-                .setSubject("testuser")
+                .subject("testuser")
                 .claim(JwtUtils.TOKENAUTHKEY, "USER")
-                .setExpiration(futureDate)
-                .signWith(jwtKey)
+                .expiration(futureDate)
+                .signWith(jwtKey, Jwts.SIG.HS256)
                 .compact();
         
         expiredToken = Jwts.builder()
-                .setSubject("testuser")
+                .subject("testuser")
                 .claim(JwtUtils.TOKENAUTHKEY, "USER")
-                .setExpiration(pastDate)
-                .signWith(jwtKey)
+                .expiration(pastDate)
+                .signWith(jwtKey, Jwts.SIG.HS256)
                 .compact();
         
         tokenWithUserRole = Jwts.builder()
-                .setSubject("user")
+                .subject("user")
                 .claim(JwtUtils.TOKENAUTHKEY, Role.USERS.name())
-                .setExpiration(futureDate)
-                .signWith(jwtKey)
+                .expiration(futureDate)
+                .signWith(jwtKey, Jwts.SIG.HS256)
                 .compact();
         
         tokenWithGuestRole = Jwts.builder()
-                .setSubject("guest")
+                .subject("guest")
                 .claim(JwtUtils.TOKENAUTHKEY, Role.GUEST.name())
-                .setExpiration(futureDate)
-                .signWith(jwtKey)
+                .expiration(futureDate)
+                .signWith(jwtKey, Jwts.SIG.HS256)
                 .compact();
         
         tokenWithBothRoles = Jwts.builder()
-                .setSubject("both")
+                .subject("both")
                 .claim(JwtUtils.TOKENAUTHKEY, Role.USERS.name() + "," + Role.GUEST.name())
-                .setExpiration(futureDate)
-                .signWith(jwtKey)
+                .expiration(futureDate)
+                .signWith(jwtKey, Jwts.SIG.HS256)
                 .compact();
     }
 
@@ -151,7 +150,7 @@ public class JwtUtilsTest {
         Optional<String> token = Optional.of(validToken);
         Optional<Jws<Claims>> result = JwtUtils.getClaims(token, jwtKey);
         assertTrue(result.isPresent());
-        assertEquals("testuser", result.get().getBody().getSubject());
+        assertEquals("testuser", result.get().getPayload().getSubject());
     }
 
     @Test

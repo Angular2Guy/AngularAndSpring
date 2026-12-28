@@ -82,8 +82,8 @@ public class MyUserServiceBean {
 	private AuthCheck mapMyUser(MyUser myUser, AuthCheck authcheck, Optional<String> token) {
 		Optional<Jws<Claims>> claims = this.jwtTokenService.getClaims(token);
 		if (myUser.getUserId() != null && claims.isPresent()
-				&& myUser.getUserId().equals(claims.get().getBody().getSubject())
-				&& new Date().before(claims.get().getBody().getExpiration())) {
+				&& myUser.getUserId().equals(claims.get().getPayload().getSubject())
+				&& new Date().before(claims.get().getPayload().getExpiration())) {
 			return new AuthCheck(authcheck.getHash(), authcheck.getPath(), true);
 		}
 		return new AuthCheck(authcheck.getHash(), authcheck.getPath(), false);
