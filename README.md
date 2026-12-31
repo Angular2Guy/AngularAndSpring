@@ -40,8 +40,7 @@ If the user logs in the user can see the relevant part of the orderbooks for an 
 Run the MongoDB with Docker. The command can be found in [runMongoDBDocker.sh](runMongoDBDocker.sh). Then start the application without any profile. The application will start to import quotes and after a few minutes a chart will be available.  
 
 ## Security Assessment
-There has been a probably automated security assessment been made of this project. It says the there are hardcoded secrets inside. To be able to just clone and run this project the default secrets are needed. Anybody who wants to deploy this project has to set the appropriate environment variables to replace the secrets with secure values.
-**This is an example application for learning purposes. Do not deploy it if you have not understood it.**
+This project has likely undergone an automated security assessment, which flagged the presence of hardcoded secrets. Default secrets are included so that you can easily clone and run the project locally. However, anyone deploying this project must set the appropriate environment variables to replace these defaults with secure values. This is an example application intended for learning purposes. **Do not deploy it to a production environment without understanding its security implications.**
 
 ## C4 Architecture Diagrams
 The project has a [System Context Diagram](structurizr/diagrams/structurizr-1-SystemContext.svg), a [Container Diagram](structurizr/diagrams/structurizr-1-Containers.svg) and a [Component Diagram](structurizr/diagrams/structurizr-1-Components.svg). The Diagrams have been created with Structurizr. The file runStructurizr.sh contains the commands to use Structurizr and the directory structurizr contains the dsl file.
